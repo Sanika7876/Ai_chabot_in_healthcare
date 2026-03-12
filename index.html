@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI ChatBot - Healthcare</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="bg-white shadow-md fixed top-0 w-full z-40">
+  <div class="max-w-7xl mx-auto px-6 flex justify-between items-center h-16">
+    <div class="text-2xl font-bold text-indigo-600">AI ChatBot - Healthcare</div>
+    <div class="space-x-6 hidden md:flex font-medium">
+      <!-- <a href="#" class="hover:text-indigo-600">Home</a>
+      <a href="#" class="hover:text-indigo-600">Services</a>
+      <a href="#" class="hover:text-indigo-600">Contact</a> -->
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO SECTION ================= -->
+<section class="pt-28 pb-20 bg-gradient-to-r from-indigo-600 to-blue-500 text-white">
+  <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-10 items-center">
+    <div>
+      <h1 class="text-4xl font-bold leading-tight mb-4">
+        Your Personal Healthcare AI Assistant
+      </h1>
+      <p class="text-lg opacity-90 mb-6">
+        Get instant health information, precautions, and medical guidance powered by AI.
+      </p>
+
+      <!-- ✅ START CHAT BUTTON CONNECTED TO CHATBOT -->
+      <button onclick="toggleChat()" 
+        class="bg-white text-indigo-600 px-6 py-3 rounded-xl font-semibold hover:bg-gray-100">
+        Start Chat
+      </button>
+    </div>
+
+    <div class="hidden md:block">
+      <div class="bg-white/20 p-10 rounded-3xl backdrop-blur-md text-center text-xl">
+         AI Healthcare Assistant
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SERVICES ================= -->
+<section class="py-20 bg-white">
+  <div class="max-w-6xl mx-auto px-6">
+    <h2 class="text-3xl font-bold text-center mb-12">Our Services</h2>
+
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="bg-gray-50 p-6 rounded-xl shadow hover:shadow-lg transition">
+        <h3 class="font-bold text-lg mb-2">AI Health Chat</h3>
+        <p class="text-gray-600">Instant medical questions & precaution guidance.</p>
+      </div>
+      <div class="bg-gray-50 p-6 rounded-xl shadow hover:shadow-lg transition">
+        <h3 class="font-bold text-lg mb-2">Disease Awareness</h3>
+        <p class="text-gray-600">Symptoms, causes and prevention information.</p>
+      </div>
+      <div class="bg-gray-50 p-6 rounded-xl shadow hover:shadow-lg transition">
+        <h3 class="font-bold text-lg mb-2">Emergency Guidance</h3>
+        <p class="text-gray-600">Basic first-aid and emergency steps.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="bg-gray-900 text-white py-8 text-center">
+  <p>© 2025 – AI ChatBot In Healthcare</p>
+</footer>
+
+<!-- ================= APPLE-STYLE FLOATING CHAT BOT ================= -->
+<div id="chatWidget" class="fixed bottom-6 right-6 z-50">
+  
+  <!-- Chat Button -->
+  <button onclick="toggleChat()" 
+    class="bg-black text-white p-4 rounded-full shadow-xl hover:scale-105 transition">
+    🤖
+  </button>
+
+  <!-- Chat Window -->
+  <div id="chatWindow" 
+    class="hidden mt-3 w-80 h-[480px] bg-white/80 backdrop-blur-xl border rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <div class="bg-black text-white p-4 font-semibold text-center">
+      AI ChatBot - Healthcare
+    </div>
+
+    <!-- Messages -->
+    <div id="chatBox" class="flex-1 p-3 space-y-3 overflow-y-auto text-sm"></div>
+
+    <!-- Input -->
+    <div class="p-3 border-t flex gap-2">
+      <input id="userInput" type="text" placeholder="Ask your health question..."
+        class="flex-1 border rounded-full px-4 py-2 focus:outline-none">
+      <button onclick="sendMessage()" class="bg-black text-white px-4 rounded-full">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CHAT BOT SCRIPT ================= -->
+<script>
+function toggleChat(){
+  document.getElementById("chatWindow").classList.toggle("hidden");
+}
+
+function sendMessage(){
+  let input = document.getElementById("userInput");
+  let chatBox = document.getElementById("chatBox");
+
+  if(input.value.trim() === "") return;
+
+  chatBox.innerHTML += `
+    <div class="flex justify-end">
+      <div class="bg-black text-white px-4 py-2 rounded-2xl max-w-xs">${input.value}</div>
+    </div>`;
+
+  fetch("/chat",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ message: input.value })
+  })
+  .then(res => res.json())
+  .then(data => {
+    chatBox.innerHTML += `
+      <div class="flex justify-start">
+        <div class="bg-white px-4 py-2 rounded-2xl shadow max-w-md whitespace-pre-wrap">
+          ${formatBotText(data.reply)}
+        </div>
+      </div>`;
+    chatBox.scrollTop = chatBox.scrollHeight;
+  });
+
+  input.value="";
+}
+
+function formatBotText(text) {
+  return text
+    .replace(/## (.*?)(\n|$)/g, "<h2 class='font-bold text-lg mt-3 mb-2'>$1</h2>")
+    .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
+    .replace(/- (.*?)(\n|$)/g, "<li class='ml-5 list-disc'>$1</li>")
+    .replace(/\n/g, "<br>");
+}
+</script>
+
+</body>
+</html>
